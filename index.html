@@ -57,8 +57,8 @@ const VP_LANGS={
 };
 const vpOriginalText=new WeakMap(),vpOriginalAttrs=new WeakMap();
 let vpLanguage='hi',vpObserver=null,vpTranslating=false;
-const vpExcluded='script,style,noscript,textarea,input,select,option,iframe,[data-no-translate],.brand,.chatbubble,.sourceitem,.listing,#marketitems,#adminapps,#adminmarket,#adminlist,#myapplications,#mylistings';
-function vpSkip(node){const p=node.parentElement;return !p||p.closest(vpExcluded)||!node.nodeValue.trim()||!/[ऀ-ॿ]/.test(node.nodeValue);}
+const vpExcluded='script,style,noscript,textarea,input,select,option,iframe,[data-no-translate],.brand,.chatbubble,.sourceitem,.listing,#marketitems,#adminapps,#adminmarket,#adminlist,#myapplications,#mylistings,#videolist,#admininviteresult,#sessioninfo,#memberidentity,#loginresult,#joinresult,#marketresult,#sourceresult';
+function vpSkip(node){const p=node.parentElement,original=vpOriginalText.get(node)??node.nodeValue;return !p||p.closest(vpExcluded)||!original.trim()||!/[ऀ-ॿ]/.test(original);}
 function vpCollect(root=document){
  const nodes=[],walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  while(walker.nextNode()){const n=walker.currentNode;if(!vpSkip(n)){if(!vpOriginalText.has(n))vpOriginalText.set(n,n.nodeValue);nodes.push(n);}}
