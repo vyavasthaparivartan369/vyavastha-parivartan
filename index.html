@@ -16,22 +16,42 @@
 <section id="admin" class="page hidden"><h1>प्रशासन क्षेत्र</h1><div class="panel"><p>यह क्षेत्र केवल Supabase app_metadata में role=admin वाले खातों के लिए डेटा दिखाता है।</p><button class="btn" id="refreshadmin">आवेदन सूची ताज़ा करें</button><div id="adminapps" class="grid"></div></div></section>
 </main><footer>व्यवस्था परिवर्तन · संवाद, प्रकृति और जनभागीदारी के लिए मंच<br><small>प्रारंभिक सार्वजनिक डेमो · वास्तविक खाते और डेटा-संग्रह अभी सक्षम नहीं हैं।</small></footer>
 <script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.95.3/+esm';
-const supabase = createClient('https://mytmwolxwkwheuuugjhm.supabase.co','sb_publishable_d9jz8En691V_Zzg86xxj_w__0vKn_cH');
+const status=document.getElementById('loginresult');
+const say=(s)=>{status.textContent=s;};
+let supabase=null;
+document.getElementById('signupform').addEventListener('submit',async e=>{
+ e.preventDefault(); const f=new FormData(e.currentTarget);
+ if(!supabase){say('सुरक्षित सेवा से कनेक्शन बन रहा है। कृपया कुछ क्षण बाद फिर प्रयास करें।');return;}
+ const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;b.textContent='पंजीकरण हो रहा है…';
+ try{const {data,error}=await supabase.auth.signUp({email:f.get('email'),password:f.get('password'),options:{data:{full_name:f.get('full_name')}}});if(error)throw error;say(data.session?'खाता बन गया और आप लॉगिन हैं।':'पंजीकरण अनुरोध सफल। ईमेल में आए सत्यापन लिंक पर क्लिक करें, फिर लॉगिन करें।');}
+ catch(err){say('पंजीकरण नहीं हुआ: '+(err.message||'कृपया पुनः प्रयास करें।'));}
+ finally{b.disabled=false;b.textContent='पंजीकरण करें';}
+});
+document.getElementById('loginform').addEventListener('submit',async e=>{
+ e.preventDefault();const f=new FormData(e.currentTarget);if(!supabase){say('सुरक्षित सेवा से कनेक्शन अभी तैयार नहीं है।');return;}
+ const {error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});say(error?error.message:'लॉगिन सफल।');
+});
+document.getElementById('logoutbtn').onclick=async()=>{if(!supabase)return;const {error}=await supabase.auth.signOut();say(error?error.message:'लॉगआउट हो गया।');};
+async function updateSession(){if(!supabase)return;const {data:{user}}=await supabase.auth.getUser();document.getElementById('sessioninfo').textContent=user?'लॉगिन: '+user.email:'अभी लॉगिन नहीं है';}
+document.getElementById('joinform').addEventListener('submit',async e=>{
+ e.preventDefault();const out=document.getElementById('joinresult');out.hidden=false;
+ if(!supabase){out.textContent='सेवा तैयार नहीं है। कृपया पुनः प्रयास करें।';return;}
+ const {data:{user}}=await supabase.auth.getUser();if(!user){out.textContent='आवेदन से पहले लॉगिन करें।';return;}
+ const f=new FormData(e.currentTarget);const {error}=await supabase.from('membership_applications').insert({user_id:user.id,full_name:f.get('name'),email:user.email,phone:f.get('phone')||null,state:f.get('state')||null,district:f.get('district')||null,statement:f.get('interest')||null});
+ out.textContent=error?'आवेदन जमा नहीं हुआ: '+error.message:'आपका सदस्यता आवेदन सुरक्षित रूप से जमा हो गया है। स्थिति: लंबित।';if(!error)e.currentTarget.reset();
+});
+document.getElementById('refreshadmin').onclick=async()=>{
+ const holder=document.getElementById('adminapps');holder.textContent='लोड हो रहा है…';if(!supabase)return;
+ const {data:{user}}=await supabase.auth.getUser();if(!user||user.app_metadata?.role!=='admin'){holder.textContent='यह सुविधा केवल अधिकृत व्यवस्थापक के लिए है।';return;}
+ const {data,error}=await supabase.from('membership_applications').select('*').order('created_at',{ascending:false}).limit(100);if(error){holder.textContent=error.message;return;}holder.innerHTML='';
+ if(!data.length){holder.textContent='अभी कोई आवेदन नहीं है।';return;}
+ for(const a of data){const card=document.createElement('article');card.className='card';const title=document.createElement('h3');title.textContent=a.full_name;const info=document.createElement('p');info.textContent=[a.email,a.district,a.state,'स्थिति: '+a.status].filter(Boolean).join(' · ');card.append(title,info);if(a.statement){const p=document.createElement('p');p.textContent=a.statement;card.append(p);}for(const state of ['approved','rejected']){const b=document.createElement('button');b.className='btn';b.textContent=state==='approved'?'स्वीकृत करें':'अस्वीकार करें';b.onclick=async()=>{const {error}=await supabase.from('membership_applications').update({status,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',a.id);if(error)alert(error.message);else document.getElementById('refreshadmin').click();};card.append(b);}holder.append(card);}
+};
+document.getElementById('theme').onclick=()=>{let d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'light';document.getElementById('theme').textContent=d?'☀ उजली थीम':'☾ थीम';};
 const pages=[...document.querySelectorAll('.page')],tabs=[...document.querySelectorAll('[data-page]')];
-function show(id){pages.forEach(p=>p.classList.toggle('hidden',p.id!==id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.page===id));scrollTo(0,0)}
-tabs.forEach(b=>b.onclick=()=>show(b.dataset.page));
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
-document.getElementById('theme').onclick=()=>{let d=document.documentElement.dataset.theme!=='dark';document.documentElement.dataset.theme=d?'dark':'light';document.getElementById('theme').textContent=d?'☀ उजली थीम':'☾ थीम'};
-const loginResult=document.getElementById('loginresult');
-const say=(s)=>loginResult.textContent=s;
-document.getElementById('signupform').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {data,error}=await supabase.auth.signUp({email:f.get('email'),password:f.get('password'),options:{data:{full_name:f.get('full_name')}}});if(error)return say(error.message);say(data.session?'खाता बन गया और आप लॉगिन हैं।':'पंजीकरण सफल। ईमेल में आए सत्यापन लिंक पर क्लिक करें, फिर लॉगिन करें।');};
-document.getElementById('loginform').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const {error}=await supabase.auth.signInWithPassword({email:f.get('email'),password:f.get('password')});say(error?error.message:'लॉगिन सफल।');};
-document.getElementById('logoutbtn').onclick=async()=>{const {error}=await supabase.auth.signOut();say(error?error.message:'लॉगआउट हो गया।');};
-async function updateSession(){const {data:{user}}=await supabase.auth.getUser();document.getElementById('sessioninfo').textContent=user?'लॉगिन: '+user.email:'अभी लॉगिन नहीं है';}
-supabase.auth.onAuthStateChange(()=>{setTimeout(updateSession,0)});updateSession();
-document.getElementById('joinform').onsubmit=async e=>{e.preventDefault();const {data:{user}}=await supabase.auth.getUser();const out=document.getElementById('joinresult');if(!user){out.hidden=false;out.textContent='आवेदन से पहले लॉगिन करें।';return;}const f=new FormData(e.target);const {error}=await supabase.from('membership_applications').insert({user_id:user.id,full_name:f.get('name'),email:user.email,phone:f.get('phone')||null,state:f.get('state')||null,district:f.get('district')||null,statement:f.get('interest')||null});out.hidden=false;out.textContent=error?'आवेदन जमा नहीं हुआ: '+error.message:'आपका सदस्यता आवेदन सुरक्षित रूप से जमा हो गया है। स्थिति: लंबित।';if(!error)e.target.reset();};
-async function loadAdmin(){const {data:{user}}=await supabase.auth.getUser();const holder=document.getElementById('adminapps');holder.innerHTML='';if(!user||user.app_metadata?.role!=='admin'){holder.textContent='यह सुविधा केवल अधिकृत व्यवस्थापक के लिए है।';return;}const {data,error}=await supabase.from('membership_applications').select('*').order('created_at',{ascending:false}).limit(100);if(error){holder.textContent=error.message;return;}if(!data.length){holder.textContent='अभी कोई आवेदन नहीं है।';return;}for(const a of data){const card=document.createElement('article');card.className='card';const title=document.createElement('h3');title.textContent=a.full_name;const info=document.createElement('p');info.textContent=[a.email,a.district,a.state,'स्थिति: '+a.status].filter(Boolean).join(' · ');card.append(title,info);if(a.statement){const p=document.createElement('p');p.textContent=a.statement;card.append(p);}for(const status of ['approved','rejected']){const b=document.createElement('button');b.className='btn';b.textContent=status==='approved'?'स्वीकृत करें':'अस्वीकार करें';b.onclick=async()=>{const {error}=await supabase.from('membership_applications').update({status,reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',a.id);if(error)alert(error.message);else loadAdmin();};card.append(b);}holder.append(card);}}
-document.getElementById('refreshadmin').onclick=loadAdmin;
+function show(id){pages.forEach(p=>p.classList.toggle('hidden',p.id!==id));tabs.forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);}
+tabs.forEach(b=>b.onclick=()=>show(b.dataset.page));document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 document.getElementById('lang').onchange=e=>{if(e.target.selectedIndex>0)alert('इस भाषा का पूर्ण अनुवाद अभी प्रगति में है।');};
+try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');supabase=createClient('https://mytmwolxwkwheuuugjhm.supabase.co','sb_publishable_d9jz8En691V_Zzg86xxj_w__0vKn_cH');say('सुरक्षित सेवा से कनेक्शन तैयार है।');await updateSession();supabase.auth.onAuthStateChange(()=>setTimeout(updateSession,0));}
+catch(err){say('सुरक्षित सेवा से कनेक्शन नहीं बन पाया। पेज रीफ्रेश करके पुनः प्रयास करें। विवरण: '+(err.message||''));}
 </script></body></html>
