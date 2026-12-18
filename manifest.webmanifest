@@ -1,0 +1,19 @@
+{
+  "name": "व्यवस्था परिवर्तन",
+  "short_name": "व्यवस्था परिवर्तन",
+  "description": "प्रकृति, संस्कृति, संविधान और जनभागीदारी पर आधारित नागरिक मंच",
+  "lang": "hi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f6ef",
+  "theme_color": "#174b32",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
