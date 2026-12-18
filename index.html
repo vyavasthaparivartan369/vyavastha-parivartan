@@ -90,7 +90,6 @@ async function vpApplyLanguage(code){
  const info=VP_LANGS[code];if(!info)return;
  vpLanguage=code;document.documentElement.lang=code==='mni-Mtei'?'mni':code;document.document.documentElement.dir=['ur','ks','sd'].includes(code)?'rtl':'ltr';
  const status=document.getElementById('translationstatus');
- if(status)status.textContent=code==='hi'?'हिन्दी':info.name+' अनुवाद तैयार हो रहा है…';
  if(vpObserver){vpObserver.disconnect();vpObserver=null;}
  const {nodes,attrs}=vpCollect();
  if(code==='hi'){
@@ -100,28 +99,40 @@ async function vpApplyLanguage(code){
   if(status)status.textContent='हिन्दी';
   vpStartObserver();return;
  }
+ const cacheKey='vp-translation-'+code;let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}');}catch{}
+ const nodeValues=nodes.map(n=>vpOriginalText.get(n));
+ const attrValues=attrs.map(x=>x[2]);
+ const unique=[...new Set([...nodeValues,...attrValues])];
+ const missing=unique.filter(v=>cache[v]===undefined);
+ const total=unique.length;
+ const applyCached=()=>{
+  nodes.forEach((n,i)=>{const v=nodeValues[i];if(cache[v]!==undefined)n.nodeValue=cache[v];});
+  attrs.forEach(([e,a,v])=>{if(cache[v]!==undefined)e.setAttribute(a,cache[v]);});
+ };
+ applyCached();
+ if(status)status.textContent=info.name+': अनुवाद 0/'+missing.length+'…';
+ vpTranslating=true;
  try{
-  const cacheKey='vp-translation-'+code;let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}');}catch{}
-  const jobs=[];
-  const nodeValues=nodes.map(n=>vpOriginalText.get(n));
-  const attrValues=attrs.map(x=>x[2]);
-  const all=[...nodeValues,...attrValues],unique=[...new Set(all)];
-  const missing=unique.filter(v=>cache[v]===undefined);
-  for(let i=0;i<missing.length;i+=1){
-   const batch=missing.slice(i,i+1);
-   const translated=await vpTranslateBatch(batch,info.code);
-   batch.forEach((v,j)=>cache[v]=translated[j]||v);
+  let done=0;
+  for(let i=0;i<missing.length;i+=5){
+   const batch=missing.slice(i,i+5);
+   const results=await Promise.all(batch.map(v=>vpTranslateBatch([v],info.code)));
+   batch.forEach((v,j)=>cache[v]=results[j]?.[0]||v);
    try{localStorage.setItem(cacheKey,JSON.stringify(cache));}catch{}
+   applyCached();done+=batch.length;
+   if(status)status.textContent=info.name+': '+done+'/'+missing.length+' अनुवादित…';
   }
-  nodes.forEach((n,i)=>{n.nodeValue=cache[nodeValues[i]]||nodeValues[i];});
-  attrs.forEach(([e,a,v])=>e.setAttribute(a,cache[v]||v));
+  applyCached();
   try{localStorage.setItem('vp-language',code);}catch{}
   if(status)status.textContent=info.name+' ✓';
  }catch(err){
-  if(status)status.textContent='अनुवाद विफल: '+(err.message||'नेटवर्क समस्या')+' — पृष्ठ रीफ्रेश कर पुनः प्रयास करें';
+  applyCached();
+  if(status)status.textContent='अनुवाद रुका: '+(err.message||'नेटवर्क समस्या')+' — दोबारा भाषा चुनें';
   console.warn('Language translation failed:',err);
+ }finally{
+  vpTranslating=false;
+  vpStartObserver();
  }
- vpStartObserver();
 }
 function vpStartObserver(){
  if(vpObserver)vpObserver.disconnect();
