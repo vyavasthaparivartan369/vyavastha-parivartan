@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: vyavastha-parivartan
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
