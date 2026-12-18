@@ -68,21 +68,23 @@ function vpCollect(root=document){
  });
  return {nodes,attrs};
 }
+async function vpTranslateOne(value,code){
+ const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl='+encodeURIComponent(code)+'&dt=t&q='+encodeURIComponent(value);
+ const res=await fetch(url,{method:'GET',mode:'cors',cache:'no-store'});
+ if(!res.ok)throw new Error('अनुवाद सेवा ने HTTP '+res.status+' उत्तर दिया');
+ const data=await res.json(),translated=(data[0]||[]).map(x=>x[0]||'').join('');
+ if(!translated.trim())throw new Error('अनुवाद खाली मिला');
+ return translated;
+}
 async function vpTranslateBatch(values,code){
- const joined=values.join(' ⟪VPSEP⟫ ');
- const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl='+encodeURIComponent(code)+'&dt=t&q='+encodeURIComponent(joined);
- const res=await fetch(url,{headers:{'Accept':'application/json'}});
- if(!res.ok)throw new Error('अनुवाद सेवा ने '+res.status+' उत्तर दिया');
- const data=await res.json(),out=(data[0]||[]).map(x=>x[0]||'').join('');
- const parts=out.split('⟪VPSEP⟫');
- if(parts.length===values.length)return parts.map(x=>x.trim());
- const individual=[];
+ const out=[];
  for(const value of values){
-  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=hi&tl='+encodeURIComponent(code)+'&dt=t&q='+encodeURIComponent(value));
-  if(!r.ok)throw new Error('अनुवाद सेवा उपलब्ध नहीं है');
-  const d=await r.json();individual.push((d[0]||[]).map(x=>x[0]||'').join(''));
+  if(value.length<=3000){out.push(await vpTranslateOne(value,code));continue;}
+  const chunks=value.match(/[\s\S]{1,2500}(?:\s|$)/g)||[value],parts=[];
+  for(const chunk of chunks)parts.push(await vpTranslateOne(chunk,code));
+  out.push(parts.join(''));
  }
- return individual;
+ return out;
 }
 async function vpApplyLanguage(code){
  const info=VP_LANGS[code];if(!info)return;
@@ -105,8 +107,8 @@ async function vpApplyLanguage(code){
   const attrValues=attrs.map(x=>x[2]);
   const all=[...nodeValues,...attrValues],unique=[...new Set(all)];
   const missing=unique.filter(v=>cache[v]===undefined);
-  for(let i=0;i<missing.length;i+=8){
-   const batch=missing.slice(i,i+8);
+  for(let i=0;i<missing.length;i+=1){
+   const batch=missing.slice(i,i+1);
    const translated=await vpTranslateBatch(batch,info.code);
    batch.forEach((v,j)=>cache[v]=translated[j]||v);
    try{localStorage.setItem(cacheKey,JSON.stringify(cache));}catch{}
@@ -116,7 +118,7 @@ async function vpApplyLanguage(code){
   try{localStorage.setItem('vp-language',code);}catch{}
   if(status)status.textContent=info.name+' ✓';
  }catch(err){
-  if(status)status.textContent='अनुवाद सेवा अस्थायी रूप से उपलब्ध नहीं; पुनः प्रयास करें';
+  if(status)status.textContent='अनुवाद विफल: '+(err.message||'नेटवर्क समस्या')+' — पृष्ठ रीफ्रेश कर पुनः प्रयास करें';
   console.warn('Language translation failed:',err);
  }
  vpStartObserver();
@@ -132,7 +134,7 @@ function vpStartObserver(){
   try{
    const code=VP_LANGS[vpLanguage].code,cacheKey='vp-translation-'+vpLanguage;let cache={};try{cache=JSON.parse(localStorage.getItem(cacheKey)||'{}');}catch{}
    const vals=[...new Set(added.map(n=>vpOriginalText.get(n)))],missing=vals.filter(v=>cache[v]===undefined);
-   for(let i=0;i<missing.length;i+=8){const batch=missing.slice(i,i+8),translated=await vpTranslateBatch(batch,code);batch.forEach((v,j)=>cache[v]=translated[j]||v);}
+   for(let i=0;i<missing.length;i+=1){const batch=missing.slice(i,i+1),translated=await vpTranslateBatch(batch,code);batch.forEach((v,j)=>cache[v]=translated[j]||v);}
    added.forEach(n=>{const v=vpOriginalText.get(n);n.nodeValue=cache[v]||v;});
    try{localStorage.setItem(cacheKey,JSON.stringify(cache));}catch{}
   }catch(err){console.warn('Dynamic translation failed:',err);}finally{vpTranslating=false;}
