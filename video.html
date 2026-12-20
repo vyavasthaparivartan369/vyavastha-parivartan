@@ -25,7 +25,7 @@
 <script type="module">
 const SUPABASE_URL='https://mytmwolxwkwheuuugjhm.supabase.co';
 const SUPABASE_KEY='sb_publishable_d9jz8En691V_Zzg86xxj_w__0vKn_cH';
-const code=decodeURIComponent(location.pathname.replace(/^\\/v\\//,'').replace(/\\/$/,''));
+const code=decodeURIComponent(location.pathname.split('/').filter(Boolean).pop()||'');
 const title=document.getElementById('title'),content=document.getElementById('content');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function fail(msg){content.innerHTML='<p>'+esc(msg)+'</p><p class="actions"><a href="/">व्यवस्था परिवर्तन की वेबसाइट खोलें</a></p>';}
