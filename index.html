@@ -58,6 +58,11 @@ main{padding-top:18px}
 .freedom-track>.freedom-card[aria-hidden="true"] img{content-visibility:auto}
 @media(max-width:620px){.freedom-track{animation-duration:68s}}
 
+
+/* Remove horizontal gaps between portrait scrolling rails and the central home panel */
+.home-layout{column-gap:0!important}
+.home-layout>.freedom-rail{padding-left:0;padding-right:0}
+@media(max-width:620px){.home-layout{column-gap:0!important;row-gap:14px}}
 </style>
 </head>
 <body>
