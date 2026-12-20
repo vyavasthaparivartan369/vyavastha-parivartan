@@ -516,7 +516,7 @@ el('chatform')?.addEventListener('submit',async e=>{
   const result=await searchKnowledge(q),results=result.ranked;waiting.remove();const ans=document.createElement('div');ans.className='chatbubble assistant';
   const withText=results.filter(x=>String(x.content||'').trim());
   if(withText.length){
-   ans.textContent=''+withText.map((x,i)=>(i+1)+'. '+x.title+'\\n'+x.content.trim()+(x.url?'\\nस्रोत: '+x.url:'')).join('\\n\\n');
+   ans.textContent=withText.map(x=>x.content.trim()).join('\\n\\n');
   }else if(results.length){
    ans.textContent='संबंधित सामग्री मिली है, लेकिन उसका पाठ/ट्रांसक्रिप्ट अभी उपलब्ध नहीं है। Admin को उसका सारांश जोड़ना होगा।';
   }else if(result.textCount===0){
