@@ -63,6 +63,11 @@ main{padding-top:18px}
 .home-layout{column-gap:0!important}
 .home-layout>.freedom-rail{padding-left:0;padding-right:0}
 @media(max-width:620px){.home-layout{column-gap:0!important;row-gap:14px}}
+
+/* Stretch the home layout close to browser edges */
+.home-layout{position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 20px);max-width:none;column-gap:0!important}
+.home-layout>.freedom-rail{padding-left:0!important;padding-right:0!important}
+@media(max-width:620px){.home-layout{width:calc(100vw - 12px);row-gap:12px}.home-layout>.freedom-rail{padding-left:0!important;padding-right:0!important}}
 </style>
 </head>
 <body>
@@ -385,24 +390,39 @@ el('chatform')?.addEventListener('submit',async e=>{
 function updateSourceUploadMode(){const uploaded=el('sourcetype')?.value==='uploaded_video';el('videofilewrap').hidden=!uploaded;el('sourceurlwrap').hidden=uploaded;el('videofile').required=uploaded;el('sourceurl').required=!uploaded&&['youtube_video','youtube_channel'].includes(el('sourcetype').value);}
 el('sourcetype')?.addEventListener('change',updateSourceUploadMode);updateSourceUploadMode();
 el('sourceform')?.addEventListener('submit',async e=>{
- e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(!['admin','super_admin'].includes(user?.app_metadata?.role)){message('sourceresult','Admin लॉगिन आवश्यक है।','error');return;}
- const type=el('sourcetype').value;let url=el('sourceurl').value.trim()||null;const file=el('videofile').files?.[0];const submit=e.currentTarget.querySelector('button[type="submit"]');submit.disabled=true;
+ e.preventDefault();
+ const form=e.currentTarget,submit=form.querySelector('button[type="submit"]');
+ submit.disabled=true;submit.textContent='कृपया प्रतीक्षा करें…';
  try{
+  message('sourceresult','अपलोड प्रक्रिया शुरू हो रही है…','success');
+  const authResult=await supabase.auth.getUser();
+  if(authResult.error)throw authResult.error;
+  const user=authResult.data?.user;
+  if(!user||!['admin','super_admin'].includes(user.app_metadata?.role))throw new Error('Admin/Super Admin खाते से लॉगिन करें। लॉगिन के बाद पेज रीफ्रेश करें।');
+  const type=el('sourcetype').value;
+  let url=el('sourceurl').value.trim()||null;
+  const file=el('videofile').files?.[0];
+  if(!el('sourcetitle').value.trim())throw new Error('कृपया वीडियो का शीर्षक लिखें।');
   if(type==='uploaded_video'){
-   if(!file)throw new Error('कृपया वीडियो फ़ाइल चुनें।');
+   if(!file)throw new Error('पहले वीडियो फ़ाइल चुनें।');
    if(file.size>52428800)throw new Error('वीडियो 50 MB से बड़ा है।');
    if(!['video/mp4','video/webm','video/ogg','video/quicktime'].includes(file.type))throw new Error('केवल MP4, WebM, OGG या MOV वीडियो स्वीकार हैं।');
    const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_'),objectPath='videos/'+user.id+'/'+crypto.randomUUID()+'-'+safeName;
-   message('sourceresult','वीडियो अपलोड हो रहा है…','success');
-   const {error:uploadError}=await supabase.storage.from('vp-videos').upload(objectPath,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(uploadError)throw uploadError;
+   message('sourceresult','वीडियो अपलोड हो रहा है… कृपया प्रतीक्षा करें।','success');
+   const {error:uploadError}=await supabase.storage.from('vp-videos').upload(objectPath,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+   if(uploadError)throw uploadError;
    url=supabase.storage.from('vp-videos').getPublicUrl(objectPath).data.publicUrl;
   }
   const payload={source_type:type,title:el('sourcetitle').value.trim(),url,content:el('sourcecontent').value.trim()||null,approved:el('sourceapproved').checked,added_by:user.id};
   const {error}=await supabase.from('knowledge_sources').insert(payload);
-  if(error){if(type==='uploaded_video'&&url){const marker='/storage/v1/object/public/vp-videos/';const at=url.indexOf(marker);if(at>=0)await supabase.storage.from('vp-videos').remove([decodeURIComponent(url.slice(at+marker.length))]);}throw error;}
-  message('sourceresult','स्रोत सुरक्षित हो गया। सार्वजनिक दिखने के लिए Admin स्वीकृति आवश्यक है।','success');e.currentTarget.reset();updateSourceUploadMode();loadVideos();loadKnowledgeAdmin();
- }catch(err){message('sourceresult','स्रोत नहीं जुड़ा: '+(err.message||'अज्ञात त्रुटि'),'error');}
- finally{submit.disabled=false;}
+  if(error){
+   if(type==='uploaded_video'&&url){const marker='/storage/v1/object/public/vp-videos/',at=url.indexOf(marker);if(at>=0)await supabase.storage.from('vp-videos').remove([decodeURIComponent(url.slice(at+marker.length))]);}
+   throw error;
+  }
+  message('sourceresult','वीडियो/स्रोत सफलतापूर्वक सुरक्षित हो गया।','success');
+  form.reset();updateSourceUploadMode();await loadVideos();await loadKnowledgeAdmin();
+ }catch(err){message('sourceresult','अपलोड नहीं हुआ: '+(err?.message||'अज्ञात त्रुटि'),'error');}
+ finally{submit.disabled=false;submit.textContent='स्रोत सुरक्षित करें';}
 });
 let calendarMonth=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Kolkata'}));
 function renderCalendar(){
