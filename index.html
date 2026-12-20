@@ -134,6 +134,7 @@ const SUPABASE_URL='https://mytmwolxwkwheuuugjhm.supabase.co';
 const SUPABASE_KEY='sb_publishable_d9jz8En691V_Zzg86xxj_w__0vKn_cH';
 const SITE_URL='https://vyavastha-parivartan.onrender.com';
 const el=id=>document.getElementById(id);
+let pdfjsLib=null;import('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs').then(m=>{pdfjsLib=m;window.pdfjsLib=m;m.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs';}).catch(e=>console.warn('PDF.js load failed',e));
 fetch('/logo.webp.b64').then(r=>{if(!r.ok)throw new Error('logo asset unavailable');return r.text();}).then(b64=>{const logo=el('brandLogo');if(logo)logo.src='data:image/webp;base64,'+b64.trim();}).catch(err=>console.warn('Logo loading:',err));
 let supabase=null,currentUser=null;
 const message=(id,text,kind='')=>{const n=el(id);n.hidden=false;n.textContent=text;n.className='notice '+kind;};
