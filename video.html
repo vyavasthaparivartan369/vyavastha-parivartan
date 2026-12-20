@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b32">
+<title>वीडियो | व्यवस्था परिवर्तन</title>
+<meta name="description" content="व्यवस्था परिवर्तन मंच पर साझा किया गया वीडियो।">
+<meta property="og:site_name" content="व्यवस्था परिवर्तन">
+<meta property="og:title" content="व्यवस्था परिवर्तन वीडियो">
+<meta property="og:description" content="व्यवस्था परिवर्तन मंच पर साझा किया गया वीडियो देखें।">
+<meta property="og:image" content="https://vyavastha-parivartan.onrender.com/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#102b1d;color:#fff;font-family:system-ui,-apple-system,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px}.wrap{width:min(960px,100%)}.brand{display:flex;align-items:center;gap:12px;color:#f0cb78;font-weight:700;margin-bottom:16px}.brand img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff}h1{font-size:clamp(21px,4vw,34px);margin:0 0 18px}.player{width:100%;max-height:75vh;background:#000;border-radius:14px;display:block}.notice{padding:20px;border:1px solid #52745e;border-radius:12px;background:#183b29;line-height:1.7}.actions{margin-top:14px}.actions a{color:#f0cb78}.muted{color:#c3d5c8;font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+<div class="brand"><img src="/og-image.svg" alt="व्यवस्था परिवर्तन"><span>व्यवस्था परिवर्तन</span></div>
+<h1 id="title">वीडियो लोड हो रहा है…</h1>
+<div id="content" class="notice">कृपया प्रतीक्षा करें…</div>
+<p class="muted">प्रकृति के साथ, राष्ट्र के विकास की ओर</p>
+</main>
+<script type="module">
+const SUPABASE_URL='https://mytmwolxwkwheuuugjhm.supabase.co';
+const SUPABASE_KEY='sb_publishable_d9jz8En691V_Zzg86xxj_w__0vKn_cH';
+const code=decodeURIComponent(location.pathname.replace(/^\\/v\\//,'').replace(/\\/$/,''));
+const title=document.getElementById('title'),content=document.getElementById('content');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fail(msg){content.innerHTML='<p>'+esc(msg)+'</p><p class="actions"><a href="/">व्यवस्था परिवर्तन की वेबसाइट खोलें</a></p>';}
+async function run(){
+ if(!code||code.includes('/')){fail('यह वीडियो लिंक सही नहीं है।');return;}
+ try{
+  const url=SUPABASE_URL+'/rest/v1/knowledge_sources?select=title,url,source_type,approved,share_code&share_code=eq.'+encodeURIComponent(code)+'&approved=eq.true&limit=1';
+  const res=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY}});
+  if(!res.ok)throw new Error('वीडियो जानकारी प्राप्त नहीं हुई ('+res.status+')');
+  const rows=await res.json(),v=rows[0];if(!v||!v.url)throw new Error('यह वीडियो उपलब्ध नहीं है या स्वीकृत नहीं है।');
+  title.textContent=v.title||'व्यवस्था परिवर्तन वीडियो';document.title=title.textContent+' | व्यवस्था परिवर्तन';
+  const source=String(v.url),type=String(v.source_type||'');
+  if(type==='youtube_video'){
+   let id='';try{const u=new URL(source);id=u.hostname.includes('youtu.be')?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop();}catch{}
+   if(!id)throw new Error('YouTube वीडियो लिंक सही नहीं है।');
+   content.className='';content.innerHTML='<iframe class="player" style="aspect-ratio:16/9;border:0" src="https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'" title="'+esc(title.textContent)+'" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;web-share" allowfullscreen></iframe>';
+  }else if(type==='uploaded_video'||/\\.(mp4|webm|ogg)(?:$|[?#])/i.test(source)){
+   content.className='';content.innerHTML='<video class="player" controls playsinline preload="metadata"><source src="'+esc(source)+'">आपका ब्राउज़र वीडियो चलाने में सक्षम नहीं है।</video>';
+  }else{
+   content.innerHTML='<p>यह वीडियो बाहरी मंच पर उपलब्ध है।</p><p class="actions"><a href="'+esc(source)+'" target="_blank" rel="noopener">वीडियो खोलें</a></p>';
+  }
+ }catch(e){fail(e.message||'वीडियो लोड नहीं हो पाया।');}
+}
+run();
+</script>
+</body></html>
