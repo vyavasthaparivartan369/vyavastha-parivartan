@@ -282,11 +282,30 @@ async function loadKnowledgeAdmin(){
  }));
 }
 el('refreshsources')?.addEventListener('click',loadKnowledgeAdmin);
+async function ensureVideoSharePage(video){
+ if(!video?.share_code||!video.url)return;
+ const code=String(video.share_code),title=String(video.title||'व्यवस्था परिवर्तन वीडियो');
+ let image='https://images.weserv.nl/?url=vyavastha-parivartan.onrender.com%2Fog-image.svg%3Fv%3D3&output=jpg&w=1200&h=630';
+ if(video.source_type==='youtube_video'){
+  try{const u=new URL(video.url);const id=u.hostname.includes('youtu.be')?u.pathname.split('/').filter(Boolean)[0]:u.searchParams.get('v');if(id)image='https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/hqdefault.jpg';}catch{}
+ }
+ const esc=s=>String(s||'').replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+ const target=String(video.url);
+ const page='<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(title)+' | व्यवस्था परिवर्तन</title><meta name="description" content="'+esc(video.content||'व्यवस्था परिवर्तन मंच पर साझा किया गया वीडियो।')+'"><meta property="og:type" content="website"><meta property="og:site_name" content="व्यवस्था परिवर्तन"><meta property="og:title" content="'+esc(title)+'"><meta property="og:description" content="'+esc(video.content||'व्यवस्था परिवर्तन मंच पर साझा किया गया वीडियो।')+'"><meta property="og:image" content="'+esc(image)+'"><meta property="og:image:secure_url" content="'+esc(image)+'"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+esc(title)+'"><meta name="twitter:description" content="'+esc(video.content||'व्यवस्था परिवर्तन मंच पर साझा किया गया वीडियो।')+'"><meta name="twitter:image" content="'+esc(image)+'"><meta http-equiv="refresh" content="2;url='+esc(target)+'"></head><body style="font-family:system-ui;text-align:center;padding:35px"><h2>व्यवस्था परिवर्तन</h2><p>वीडियो खोला जा रहा है…</p><p><a href="'+esc(target)+'">वीडियो चलाएँ</a></p><script>setTimeout(()=>location.replace('+JSON.stringify(target)+'),900)</script></body></html>';
+ const path='share/'+code+'.html';
+ const {error}=await supabase.storage.from('vp-videos').upload(path,new Blob([page],{type:'text/html;charset=utf-8'}),{cacheControl:'300',upsert:true,contentType:'text/html'});
+ if(error)throw error;
+}
 async function loadVideos(){
  const box=el('videolist');if(!box||!supabase)return;box.innerHTML='<div class="empty">स्रोत लोड हो रहे हैं…</div>';
- const {data,error}=await supabase.from('knowledge_sources').select('id,share_code,source_type,title,url,content,created_at').eq('approved',true).in('source_type',['youtube_channel','youtube_video','external_video','uploaded_video']).order('created_at',{ascending:false}).limit(60);
+ const {data,error}=await supabase.from('knowledge_sources').select('id,share_code,source_type,title,url,content,created_at').eq('approved',true).in('source_type',['youtube_channel','youtube_video','external_video','uploaded_video']).order('created_at',{ascending:false}).limit(500);
  if(error){box.innerHTML='<div class="notice error">वीडियो सूची नहीं खुली: '+escapeHtml(error.message)+'</div>';return;}
  if(!data.length){box.innerHTML='<div class="empty">अभी कोई स्वीकृत वीडियो नहीं है। Admin YouTube लिंक जोड़ सकते हैं या वीडियो अपलोड कर सकते हैं।</div>';return;}
+ const {data:{user}}=await supabase.auth.getUser();
+ const canPublish=!!user&&(['admin','super_admin'].includes(user.app_metadata?.role)||(user.app_metadata?.permissions||[]).includes('knowledge_manage'));
+ if(canPublish){
+  for(const v of data){if(v.share_code&&v.url){try{await ensureVideoSharePage(v);}catch(err){console.warn('Share preview page not published for',v.id,err);}}}
+ }
  box.innerHTML=data.map(x=>{
   let videoId='';
   if(x.source_type==='youtube_video'&&x.url){try{const u=new URL(x.url);if(u.hostname.includes('youtu.be'))videoId=u.pathname.split('/').filter(Boolean)[0]||'';else if(u.hostname.includes('youtube.com'))videoId=u.searchParams.get('v')||u.pathname.split('/').filter(Boolean).pop()||'';}catch{}}
