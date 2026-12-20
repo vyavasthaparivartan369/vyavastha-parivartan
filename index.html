@@ -45,13 +45,24 @@ main>.announcement-strip{position:relative;width:100vw;max-width:100vw;box-sizin
  .freedom-rail .freedom-card img{height:145px}
 }
 
+
+/* Keep ticker flush directly under navigation */
+.announcement-strip{width:100%;max-width:none;box-sizing:border-box;margin:0;border-radius:0;padding:8px clamp(12px,3vw,38px)}
+main{padding-top:18px}
+.brandlogo{width:88px;height:88px;flex:none}
+@media(max-width:620px){.brandlogo{width:72px;height:72px}.top{padding:9px 12px}}
+/* Reduce work while preserving smooth portrait movement */
+.freedom-track{animation-duration:62s;transform:translateZ(0)}
+.freedom-track>.freedom-card[aria-hidden="true"] img{content-visibility:auto}
+@media(max-width:620px){.freedom-track{animation-duration:68s}}
+
 </style>
 </head>
 <body>
 <header class="top"><div class="brandlockup"><img id="brandLogo" class="brandlogo" alt="व्यवस्था परिवर्तन का आधिकारिक लोगो"><div class="brand">व्यवस्था परिवर्तन<small>प्रकृति • संस्कृति • जनभागीदारी</small></div></div><div class="toptools"><div id="indianclock" class="clockchip" aria-live="off">भारतीय समय लोड हो रहा है…</div><label class="small" for="language">भाषा</label><select id="language" aria-label="भाषा चुनें"><option value="hi">हिन्दी</option><option value="gu">ગુજરાતી</option><option value="en">English</option><option value="mr">मराठी</option><option value="raj">राजस्थानी (प्रायोगिक)</option><option value="te">తెలుగు</option><option value="ta">தமிழ்</option><option value="ml">മലയാളം</option><option value="kn">ಕನ್ನಡ</option><option value="gom">कोंकणी</option><option value="bho">भोजपुरी</option><option value="bih">बिहारी (क्षेत्रीय रूप)</option></select><span id="translationstatus" class="small" aria-live="polite">हिन्दी</span><button id="theme" type="button" aria-label="रंग थीम बदलें">☾ थीम</button></div></header>
 <div class="navwrap"><nav class="nav" aria-label="मुख्य नेविगेशन"><button class="active" data-page="home">मुखपृष्ठ</button><button data-page="vision">हमारा विचार</button><button data-page="knowledge">ज्ञान केंद्र</button><button data-page="calendar">भारतीय पंचांग</button><button data-page="videos">वीडियो</button><button data-page="aichat">AI ज्ञान चैट</button><button data-page="join">सदस्यता</button><button data-page="market">वस्तु-विनिमय</button><button data-page="member">मेरा पटल</button><button data-page="login">लॉगिन / पंजीकरण</button><button data-page="admin">प्रशासन</button></nav></div>
-<main>
 <section class="announcement-strip" aria-label="महत्वपूर्ण सूचनाएँ"><span class="announcement-label">महत्वपूर्ण सूचना</span><div class="announcement-window"><div id="announcementtrack" class="announcement-track"><span>व्यवस्था परिवर्तन मंच पर आपका स्वागत है।</span></div></div></section>
+<main>
 <section id="home" class="page">
 <div class="home-layout">
 <aside class="freedom-rail left" aria-label="प्रेरणास्रोत चित्र"><div class="rail-label">प्रेरणास्रोत</div><div class="freedom-track"><article class="freedom-card"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Bhagat_Singh,_1929.jpg" alt="भगत सिंह"><div><h3>शहीद भगत सिंह</h3><p>क्रांतिकारी और स्वतंत्रता सेनानी</p></div></article><article class="freedom-card"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Chandrasekhar_Azad.jpg" alt="चंद्रशेखर आज़ाद"><div><h3>चंद्रशेखर आज़ाद</h3><p>क्रांतिकारी और स्वतंत्रता सेनानी</p></div></article><article class="freedom-card"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Savarkar3xt.jpg" alt="वीर सावरकर"><div><h3>वीर विनायक दामोदर सावरकर</h3><p>स्वतंत्रता आंदोलन के व्यक्तित्व</p></div></article><article class="freedom-card"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Subhas-chandra-bose_0.jpg" alt="सुभाषचंद्र बोस"><div><h3>नेताजी सुभाषचंद्र बोस</h3><p>आजाद हिंद फौज के नेतृत्वकर्ता</p></div></article><article class="freedom-card"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajeev_dixit.jpg" alt="राजीव दीक्षित"><div><h3>राजीव दीक्षित</h3><p>वक्ता और जनजागरण कार्यकर्ता</p></div></article><article class="freedom-card"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Jhalkari_Bai.jpg" alt="झलकारी बाई की प्रतिमा"><div><h3>वीरांगना झलकारी बाई</h3><p>1857 के विद्रोह से जुड़ी वीरांगना</p></div></article><article class="freedom-card" aria-hidden="true"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Portrait_photograph_of_Bhagat_Singh,_1929.jpg" alt="भगत सिंह"><div><h3>शहीद भगत सिंह</h3><p>क्रांतिकारी और स्वतंत्रता सेनानी</p></div></article><article class="freedom-card" aria-hidden="true"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Chandrasekhar_Azad.jpg" alt="चंद्रशेखर आज़ाद"><div><h3>चंद्रशेखर आज़ाद</h3><p>क्रांतिकारी और स्वतंत्रता सेनानी</p></div></article><article class="freedom-card" aria-hidden="true"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Savarkar3xt.jpg" alt="वीर सावरकर"><div><h3>वीर विनायक दामोदर सावरकर</h3><p>स्वतंत्रता आंदोलन के व्यक्तित्व</p></div></article><article class="freedom-card" aria-hidden="true"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Subhas-chandra-bose_0.jpg" alt="सुभाषचंद्र बोस"><div><h3>नेताजी सुभाषचंद्र बोस</h3><p>आजाद हिंद फौज के नेतृत्वकर्ता</p></div></article><article class="freedom-card" aria-hidden="true"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Rajeev_dixit.jpg" alt="राजीव दीक्षित"><div><h3>राजीव दीक्षित</h3><p>वक्ता और जनजागरण कार्यकर्ता</p></div></article><article class="freedom-card" aria-hidden="true"><img loading="lazy" src="https://commons.wikimedia.org/wiki/Special:FilePath/Jhalkari_Bai.jpg" alt="झलकारी बाई की प्रतिमा"><div><h3>वीरांगना झलकारी बाई</h3><p>1857 के विद्रोह से जुड़ी वीरांगना</p></div></article></div>
@@ -89,9 +100,9 @@ main>.announcement-strip{position:relative;width:100vw;max-width:100vw;box-sizin
 const SUPABASE_URL='https://mytmwolxwkwheuuugjhm.supabase.co';
 const SUPABASE_KEY='sb_publishable_d9jz8En691V_Zzg86xxj_w__0vKn_cH';
 const SITE_URL='https://vyavastha-parivartan.onrender.com';
-fetch('/logo.webp.b64').then(r=>{if(!r.ok)throw new Error('logo asset unavailable');return r.text();}).then(b64=>{el('brandLogo').src='data:image/webp;base64,'+b64.trim();}).catch(err=>console.warn('Logo loading:',err));
-let supabase=null,currentUser=null;
 const el=id=>document.getElementById(id);
+fetch('/logo.webp.b64').then(r=>{if(!r.ok)throw new Error('logo asset unavailable');return r.text();}).then(b64=>{const logo=el('brandLogo');if(logo)logo.src='data:image/webp;base64,'+b64.trim();}).catch(err=>console.warn('Logo loading:',err));
+let supabase=null,currentUser=null;
 const message=(id,text,kind='')=>{const n=el(id);n.hidden=false;n.textContent=text;n.className='notice '+kind;};
 const escapeHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function show(id){document.querySelectorAll('.page').forEach(p=>p.hidden=p.id!==id);document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='member')loadMember();if(id==='market')loadMarket();if(id==='admin')loadAdmin(true);if(id==='videos')loadVideos();if(id==='calendar')renderCalendar();if(id==='home'){loadAnnouncements();loadNews();}}
