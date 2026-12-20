@@ -288,10 +288,12 @@ el('refreshadmins')?.addEventListener('click',loadAdminList);
 async function loadKnowledgeAdmin(){
  const box=el('sourcelist');if(!box||!supabase)return;
  box.innerHTML='<div class="empty">स्रोत लोड हो रहे हैं…</div>';
- const {data,error}=await supabase.from('knowledge_sources').select('id,source_type,title,url,approved,created_at').order('created_at',{ascending:false}).limit(100);
- if(error){box.innerHTML='<div class="notice error">स्रोत सूची नहीं खुली: '+escapeHtml(error.message)+'</div>';return;}
- if(!data?.length){box.innerHTML='<div class="empty">अभी कोई स्रोत नहीं जोड़ा गया है।</div>';return;}
- box.innerHTML=data.map(x=>'<article class="card" style="margin:10px 0"><div class="row"><div><span class="pill">'+(x.source_type==='youtube_video'?'YouTube वीडियो':x.source_type==='youtube_channel'?'YouTube चैनल':'PDF / दस्तावेज़')+'</span><h3>'+escapeHtml(x.title)+'</h3><p class="muted small">'+(x.approved?'स्वीकृत':'अभी प्रकाशित नहीं')+' · '+new Date(x.created_at).toLocaleDateString('hi-IN')+'</p>'+(x.url?'<a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">स्रोत खोलें</a>':'')+'</div><button class="btn danger" type="button" data-delete-source="'+escapeHtml(x.id)+'">हटाएँ</button></div></article>').join('');
+  const {data,error}=await supabase.from('knowledge_sources').select('id,source_type,title,url,content,approved,show_in_video,created_at').order('created_at',{ascending:false}).limit(200);
+  if(error){box.innerHTML='<div class="notice error">स्रोत सूची नहीं खुली: '+escapeHtml(error.message)+'</div>';return;}
+  if(!data?.length){box.innerHTML='<div class="empty">अभी कोई स्रोत नहीं जोड़ा गया है।</div>';return;}
+  box.innerHTML=data.map(x=>'<article class="card" style="margin:10px 0"><div class="row"><div><span class="pill">'+(x.source_type==='youtube_video'?'YouTube वीडियो':x.source_type==='youtube_channel'?'YouTube चैनल':x.source_type==='uploaded_video'?'अपलोड वीडियो':x.source_type==='external_video'?'बाहरी वीडियो':x.source_type==='audio'?'ऑडियो':'PDF / दस्तावेज़')+'</span><h3>'+escapeHtml(x.title)+'</h3><p class="muted small">AI ज्ञान हेतु: '+(x.approved?'स्वीकृत':'लंबित')+' · Video Section: '+(x.show_in_video?'दिख रहा है':'छिपा हुआ')+' · '+new Date(x.created_at).toLocaleDateString('hi-IN')+'</p>'+(x.url?'<a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">स्रोत खोलें</a>':'')+'</div><div class="actions"><button class="btn secondary" type="button" data-toggle-source="'+escapeHtml(x.id)+'" data-visible="'+(x.show_in_video?'true':'false')+'">'+(x.show_in_video?'Video से Hide करें':'Video में दिखाएँ')+'</button><button class="btn secondary" type="button" data-view-source="'+escapeHtml(x.id)+'">View</button><button class="btn danger" type="button" data-delete-source="'+escapeHtml(x.id)+'">Delete</button></div></div></article>').join('');
+  box.querySelectorAll('[data-toggle-source]').forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;const next=btn.dataset.visible!=='true';const {error}=await supabase.from('knowledge_sources').update({show_in_video:next}).eq('id',btn.dataset.toggleSource);if(error){alert('दृश्यता नहीं बदली: '+error.message);btn.disabled=false;return;}await loadKnowledgeAdmin();await loadVideos();}));
+  box.querySelectorAll('[data-view-source]').forEach(btn=>btn.addEventListener('click',()=>{const item=data.find(x=>x.id===btn.dataset.viewSource);if(!item)return;if(item.url)window.open(item.url,'_blank','noopener,noreferrer');else alert(item.content||'इस स्रोत में अभी पाठ उपलब्ध नहीं है।');}));
  box.querySelectorAll('[data-delete-source]').forEach(btn=>btn.addEventListener('click',async()=>{
   if(!confirm('क्या इस स्रोत को स्थायी रूप से हटाना है? यह सार्वजनिक Video/Knowledge Section से भी हट जाएगा।'))return;
   btn.disabled=true;btn.textContent='हटा रहे हैं…';
@@ -352,7 +354,7 @@ async function ensureVideoSharePage(video){
 }
 async function loadVideos(){
  const box=el('videolist');if(!box||!supabase)return;box.innerHTML='<div class="empty">स्रोत लोड हो रहे हैं…</div>';
- const {data,error}=await supabase.from('knowledge_sources').select('id,share_code,source_type,title,url,content,created_at').eq('approved',true).in('source_type',['youtube_channel','youtube_video','external_video','uploaded_video']).order('created_at',{ascending:false}).limit(500);
+ const {data,error}=await supabase.from('knowledge_sources').select('id,share_code,source_type,title,url,content,created_at').eq('approved',true).eq('show_in_video',true).in('source_type',['youtube_channel','youtube_video','external_video','uploaded_video']).order('created_at',{ascending:false}).limit(500);
  if(error){box.innerHTML='<div class="notice error">वीडियो सूची नहीं खुली: '+escapeHtml(error.message)+'</div>';return;}
  if(!data.length){box.innerHTML='<div class="empty">अभी कोई स्वीकृत वीडियो नहीं है। Admin YouTube लिंक जोड़ सकते हैं या वीडियो अपलोड कर सकते हैं।</div>';return;}
  const {data:{user}}=await supabase.auth.getUser();
