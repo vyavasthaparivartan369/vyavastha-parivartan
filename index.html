@@ -244,10 +244,10 @@ async function loadVideos(){
   const shareControls=uploaded&&x.url?'<div class="actions"><button class="btn secondary" type="button" data-copy-video="'+escapeHtml(x.url)+'">लिंक कॉपी करें</button><button class="btn secondary" type="button" data-share-video="'+escapeHtml(x.url)+'" data-share-title="'+escapeHtml(x.title)+'">शेयर करें</button></div>':'';
   return '<article class="card sourceitem">'+(player||thumb||(channel?'<div class="channel-note">▶ YouTube चैनल</div>':''))+'<span class="pill">'+(channel?'YouTube चैनल':uploaded?'अपलोड किया गया वीडियो':'YouTube वीडियो')+'</span><h3>'+escapeHtml(x.title)+'</h3><p>'+escapeHtml(x.content||'')+'</p>'+(x.url&&!uploaded?'<a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener noreferrer">YouTube पर खोलें</a>':'')+shareControls+'</article>';
  }).join('');
-}
-box.querySelectorAll('[data-copy-video]').forEach(btn=>btn.addEventListener('click',async()=>{const url=btn.dataset.copyVideo;try{await navigator.clipboard.writeText(url);btn.textContent='लिंक कॉपी हो गया';setTimeout(()=>btn.textContent='लिंक कॉपी करें',1800);}catch{window.prompt('वीडियो लिंक कॉपी करें:',url);}}));
+ box.querySelectorAll('[data-copy-video]').forEach(btn=>btn.addEventListener('click',async()=>{const url=btn.dataset.copyVideo;try{await navigator.clipboard.writeText(url);btn.textContent='लिंक कॉपी हो गया';setTimeout(()=>btn.textContent='लिंक कॉपी करें',1800);}catch{window.prompt('वीडियो लिंक कॉपी करें:',url);}}));
  box.querySelectorAll('[data-share-video]').forEach(btn=>btn.addEventListener('click',async()=>{const url=btn.dataset.shareVideo,title=btn.dataset.shareTitle||'व्यवस्था परिवर्तन वीडियो';if(navigator.share){try{await navigator.share({title,text:title,url});}catch(err){if(err.name!=='AbortError')window.prompt('वीडियो लिंक कॉपी करें:',url);}}else{try{await navigator.clipboard.writeText(url);alert('वीडियो लिंक कॉपी हो गया। अब इसे साझा कर सकते हैं।');}catch{window.prompt('वीडियो लिंक कॉपी करें:',url);}}}));
- el('refreshvideos')?.addEventListener('click',loadVideos);
+}
+el('refreshvideos')?.addEventListener('click',loadVideos);
 
 
 async function loadAnnouncements(){
@@ -382,7 +382,7 @@ function updateIndiaClock(){
 }
 
 el('admininviteform')?.addEventListener('submit',async e=>{e.preventDefault();const {data:{user}}=await supabase.auth.getUser();if(user?.app_metadata?.role!=='super_admin'){message('admininviteresult','यह अधिकार केवल Super Admin को है।','error');return;}const btn=el('admininvitebutton');btn.disabled=true;btn.textContent='Invitation भेजा जा रहा है…';const email=el('admininviteemail').value.trim().toLowerCase();try{const {data,error}=await supabase.functions.invoke('invite-admin',{body:{email}});if(error)throw error;if(data?.error)throw new Error(data.error);message('admininviteresult','Admin invitation भेज दिया गया है: '+email,'success');el('admininviteform').reset();}catch(err){message('admininviteresult','Invitation नहीं भेजा गया: '+(err.message||'अज्ञात त्रुटि'),'error');}finally{btn.disabled=false;btn.textContent='Invitation भेजें';}});
-try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});message('loginresult','सुरक्षित सेवा से कनेक्शन तैयार है।','success');await refreshIdentity();supabase.auth.onAuthStateChange(()=>setTimeout(refreshIdentity,0));}catch(err){message('loginresult','सुरक्षित सेवा से कनेक्शन नहीं बन पाया। पेज रीफ्रेश करें। '+err.message,'error');}
+try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});message('loginresult','सुरक्षित सेवा से कनेक्शन तैयार है।','success');await refreshIdentity();loadAnnouncements();loadNews();supabase.auth.onAuthStateChange(()=>setTimeout(()=>{refreshIdentity();loadAnnouncements();loadNews();},0));}catch(err){message('loginresult','सुरक्षित सेवा से कनेक्शन नहीं बन पाया। पेज रीफ्रेश करें। '+err.message,'error');}
 updateIndiaClock();setInterval(updateIndiaClock,1000);
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(err=>console.warn("PWA service worker:",err)));}
 </script>
