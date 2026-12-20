@@ -15,6 +15,17 @@
 @media(max-width:900px){.home-layout{grid-template-columns:minmax(90px,145px) minmax(0,1fr) minmax(90px,145px);gap:10px}.freedom-rail .freedom-card img{height:105px}.freedom-rail .freedom-card p{display:none}}
 @media(max-width:620px){.home-layout{grid-template-columns:1fr;gap:14px}.home-main{grid-row:1}.freedom-rail{position:static;display:flex;overflow-x:auto;max-height:none;gap:9px;padding:3px 1px 10px}.freedom-rail.left{grid-row:2}.freedom-rail.right{grid-row:3}.rail-label{display:none}.freedom-rail .freedom-card{flex:0 0 118px}.freedom-rail .freedom-card img{height:112px}.freedom-rail .freedom-card p{display:none}.announcement-strip{padding:8px;gap:7px}.announcement-label{font-size:.72rem}.announcement-track{font-size:.86rem}.news-grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.announcement-track{animation:none}}
+
+/* Layout refinement: full-viewport announcement and narrower portrait rails */
+.home-layout{grid-template-columns:minmax(100px,132px) minmax(0,1fr) minmax(100px,132px);gap:10px}
+.freedom-rail{gap:8px;padding:1px 2px 8px}
+.freedom-rail .freedom-card img{height:100px}
+.freedom-rail .freedom-card div{padding:6px}
+.freedom-rail .freedom-card h3{font-size:.78rem;line-height:1.25}
+.freedom-rail .freedom-card p{font-size:.68rem;line-height:1.3}
+.announcement-strip{position:relative;width:100vw;max-width:100vw;box-sizing:border-box;margin-left:calc(50% - 50vw);margin-right:0;border-radius:0;padding-left:clamp(12px,3vw,38px);padding-right:clamp(12px,3vw,38px)}
+@media(max-width:900px){.home-layout{grid-template-columns:minmax(82px,108px) minmax(0,1fr) minmax(82px,108px);gap:7px}.freedom-rail .freedom-card img{height:86px}.freedom-rail .freedom-card div{padding:5px}.freedom-rail .freedom-card h3{font-size:.72rem}}
+@media(max-width:620px){.home-layout{grid-template-columns:1fr;gap:14px}.announcement-strip{width:100vw;max-width:100vw;margin-left:calc(50% - 50vw);padding:8px 12px;border-radius:0}.freedom-rail .freedom-card{flex:0 0 118px}.freedom-rail .freedom-card img{height:112px}}
 </style>
 </head>
 <body>
